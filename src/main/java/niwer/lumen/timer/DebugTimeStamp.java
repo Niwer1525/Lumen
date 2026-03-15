@@ -6,6 +6,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import niwer.lumen.Console;
 
 /**
+ * This class is used to create a timer that can be used to measure the time taken by a specific block of code or a specific operation.
+ * 
  * @author Niwer
  */
 public class DebugTimeStamp {

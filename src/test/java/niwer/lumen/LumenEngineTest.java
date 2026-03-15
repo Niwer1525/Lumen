@@ -2,9 +2,6 @@ package niwer.lumen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.logging.LogManager;
-import java.util.logging.Logger;
-
 import org.junit.jupiter.api.Test;
 
 import niwer.lumen.container.Container;
@@ -12,11 +9,12 @@ import niwer.lumen.container.Processor;
 
 class LumenEngineTest {
 
-    @Test void testRemoveDefaultHandlers() {
-        LumenEngine.removeDefaultHandlers();
-        final Logger ROOT_LOGGER = LogManager.getLogManager().getLogger("");
-        assertEquals(0, ROOT_LOGGER.getHandlers().length);
-    }
+    // @Deprecated(since = "1.0.6")
+    // @Test void testRemoveDefaultHandlers() {
+    //     LumenEngine.removeDefaultHandlers();
+    //     final Logger ROOT_LOGGER = LogManager.getLogManager().getLogger("");
+    //     assertEquals(0, ROOT_LOGGER.getHandlers().length);
+    // }
 
     @Test void registerContainer() {
         final Container CONTAINER = LumenEngine.registerContainer("TestContainer");

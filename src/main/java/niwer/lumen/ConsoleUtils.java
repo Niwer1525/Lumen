@@ -6,6 +6,8 @@ import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 
 /**
+ * Utility class for the Console class.
+ * 
  * @author Niwer
  */
 public class ConsoleUtils {

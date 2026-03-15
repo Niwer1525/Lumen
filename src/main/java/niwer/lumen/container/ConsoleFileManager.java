@@ -8,6 +8,8 @@ import niwer.lumen.ConsoleUtils;
 import niwer.lumen.LumenEngine;
 
 /**
+ * This is a manager for file handlers to save logs to files.
+ * 
  * @author Niwer
  */
 public class ConsoleFileManager {

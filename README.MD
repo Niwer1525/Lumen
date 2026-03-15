@@ -52,10 +52,9 @@ First of all, if you want a full Java break down, go in the `src/test/java/Globa
 
 ## Basics
 
-First to ensure Lumen works properly, you need to disable all other logging system.
+This prevent the default container to print messages to the console by throwing an exception. It's `not recommended` to use it, but you can if you want to.
 ```java
-LumenEngine.removeDefaultHandlers();
-// LumenEngine.disablePrintingFromDefaultContainer(); // This prevent the default container to print messages to the console by throwing an exception. It's not recommended to use it, but you can if you want to.
+LumenEngine.disablePrintingFromDefaultContainer();
 ```
 
 ## Logging

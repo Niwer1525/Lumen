@@ -1,6 +1,10 @@
 package niwer.lumen.timer;
 
 /**
+ * This class allows you to create timers that can be used to measure the time taken by a specific block of code or a specific operation.
+ * You can start a timer with a specific name, and then stop it later to log the elapsed time since the creation of the timer.
+ * This can be useful for debugging and performance monitoring purposes.
+ * 
  * @author Niwer
  */
 public class DebugTimer {

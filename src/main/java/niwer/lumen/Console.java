@@ -8,6 +8,11 @@ import niwer.lumen.container.Processor;
 import niwer.lumen.types.DefaultLogTypes;
 import niwer.lumen.types.ILogType;
 
+/**
+ * This is the main class for logging messages to the console. It provides a fluent API for building log messages with various options (e.g. log type, error, file attachment, etc.) and sending them to the console.
+ * 
+ * @author Niwer
+ */
 public class Console {
     private Container container = LumenEngine.DEFAULT_CONTAINER;
     private Object message;

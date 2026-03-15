@@ -7,6 +7,11 @@ import java.util.logging.Logger;
 import niwer.lumen.container.Container;
 import niwer.lumen.container.Processor;
 
+/**
+ * This is the main class of the Lumen Engine, which is responsible for managing the console loggers and handlers via <code>Container</code> instances.
+ * 
+ * @author Niwer
+ */
 public class LumenEngine {
 
     public static final Container DEFAULT_CONTAINER = registerContainer("Lumen-Default");
@@ -14,6 +19,7 @@ public class LumenEngine {
     /**
      * Removes all default handlers from the root logger, which prevents duplicate logs when using custom handlers.
      */
+	@Deprecated(since = "1.0.6", forRemoval = true)
     public static void removeDefaultHandlers() {
 		final Logger ROOT_LOGGER = LogManager.getLogManager().getLogger("");
 		final Handler[] HANDLERS = ROOT_LOGGER.getHandlers();

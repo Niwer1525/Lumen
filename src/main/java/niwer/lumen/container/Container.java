@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.FileHandler;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import niwer.lumen.LumenEngine;
@@ -29,12 +30,14 @@ public class Container {
         this.HANDLER = new ConsoleHandler();
         this.LOGGER = Logger.getLogger(name);
 
-        /* Encode to UTF-8 */
+        /* Setup Logger and Handler */
 		try {
 			this.HANDLER.setEncoding("UTF-8");
-            // this.HANDLER.setUseParentHandlers(false);
+            this.HANDLER.setLevel(Level.ALL);
             this.HANDLER.setFormatter(new Formatter(false));
+
 			this.LOGGER.addHandler(HANDLER);
+            this.LOGGER.setUseParentHandlers(false);
 		} catch (IOException e) {
 			throw new RuntimeException("Failed to set console handler encoding to UTF-8", e);
 		}

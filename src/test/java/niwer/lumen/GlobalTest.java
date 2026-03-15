@@ -15,12 +15,16 @@ import niwer.lumen.types.ILogType;
 public class GlobalTest {
 
     public static void main(String[] args) {
-        /*
-            First of all, You can call this function to ensure avoiding conflicts with other logging systems, such as java.util.logging, which may interfere with Lumen's logging if not properly configured.
-            By default, if you don't call this function the default print system will also receiv de message and print it. So you may see duplicate messages in the console.
-        */
-        LumenEngine.removeDefaultHandlers();
-        // LumenEngine.disablePrintingFromDefaultContainer();
+        {
+            // This allows you to disable printing to the console for the default container.
+            // This means that Console.log().send() will thrown an exception if you try to send a log without specifying a container.
+            // You can still send logs to other containers, but you have to specify the container for each log.
+            // This is useful if you want to force the use of custom containers and avoid using the default container by mistake.
+            // Note that this will not disable the processors of the default container, so if you have registered any processor to the default container, they will still be called when you send a log to the default container, even if printing is disabled.
+    
+            // LumenEngine.disablePrintingFromDefaultContainer();
+        }
+
         LumenEngine.DEFAULT_CONTAINER.enablePrinting(); // Force enabling the printing (Should not be required. Buf If for some reason you want to disable printing and then re-enable it. You can)
 
         /* This will use the default container */
