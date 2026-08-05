@@ -2,6 +2,7 @@ package niwer.lumen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -11,25 +12,32 @@ import java.nio.file.attribute.FileTime;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import niwer.lumen.container.Container;
 
 public class LogsCleanerTest {
 
     @TempDir
     Path tempLogsDir;
 
-    @Test
-    public void targetDirectoryTest() {
-        LogsCleaner cleaner = new LogsCleaner(LumenEngine.DEFAULT_CONTAINER);
-        cleaner.targetDirectory("logs");
+    Container testContainer; 
 
-        assertEquals("logs", cleaner.targetDirectory().toString());
+    @BeforeEach
+    public void setup() {
+        testContainer = new Container("TestContainer").setSaveFolder(tempLogsDir.toFile(), "TestContainer");
+    }
+
+    @Test
+    public void constructorTest() {
+        assertThrows(IllegalArgumentException.class, () -> new LogsCleaner(null));
     }
 
     @Test
     public void keepHoursTest() {
-        LogsCleaner cleaner = new LogsCleaner(LumenEngine.DEFAULT_CONTAINER);
+        LogsCleaner cleaner = new LogsCleaner(testContainer);
         cleaner.keepHours(5);
 
         assertEquals(5, cleaner.retentionThreshold().until(Instant.now(), ChronoUnit.HOURS));
@@ -37,7 +45,7 @@ public class LogsCleanerTest {
 
     @Test
     public void keepDaysTest() {
-        LogsCleaner cleaner = new LogsCleaner(LumenEngine.DEFAULT_CONTAINER);
+        LogsCleaner cleaner = new LogsCleaner(testContainer);
         cleaner.keepDays(10);
 
         assertEquals(10, cleaner.retentionThreshold().until(Instant.now(), ChronoUnit.DAYS));
@@ -45,7 +53,7 @@ public class LogsCleanerTest {
 
     @Test
     public void keepWeeksTest() {
-        LogsCleaner cleaner = new LogsCleaner(LumenEngine.DEFAULT_CONTAINER);
+        LogsCleaner cleaner = new LogsCleaner(testContainer);
         cleaner.keepWeeks(2);
 
         assertEquals(14, cleaner.retentionThreshold().until(Instant.now(), ChronoUnit.DAYS));
@@ -53,7 +61,7 @@ public class LogsCleanerTest {
 
     @Test
     public void keepMonthsTest() {
-        LogsCleaner cleaner = new LogsCleaner(LumenEngine.DEFAULT_CONTAINER);
+        LogsCleaner cleaner = new LogsCleaner(testContainer);
         cleaner.keepMonths(1);
     }
 
@@ -71,7 +79,7 @@ public class LogsCleanerTest {
         Files.setLastModifiedTime(oldLog, FileTime.from(fiveDaysAgo));
 
         /* Set up the cleaner using the temp directory and a 2-day retention policy */
-        LogsCleaner cleaner = new LogsCleaner(LumenEngine.DEFAULT_CONTAINER).targetDirectory(tempLogsDir.toAbsolutePath().toString()).keepDays(2);
+        LogsCleaner cleaner = new LogsCleaner(testContainer).keepDays(2);
 
         cleaner.clean();
         assertFalse(Files.exists(oldLog), "The old log file should have been deleted.");
@@ -80,7 +88,7 @@ public class LogsCleanerTest {
 
     @Test
     public void testRunsInBackgroundEvery() throws InterruptedException {
-        LogsCleaner cleaner = new LogsCleaner(LumenEngine.DEFAULT_CONTAINER).targetDirectory(tempLogsDir.toAbsolutePath().toString()).keepDays(2);
+        LogsCleaner cleaner = new LogsCleaner(testContainer).keepDays(2);
         cleaner.runsInBackgroundEvery(1, java.util.concurrent.TimeUnit.SECONDS);
 
         // Allow some time for the background thread to start and run
@@ -92,7 +100,7 @@ public class LogsCleanerTest {
 
     @Test
     public void testStopBackgroundThread() throws InterruptedException {
-        LogsCleaner cleaner = new LogsCleaner(LumenEngine.DEFAULT_CONTAINER).targetDirectory(tempLogsDir.toAbsolutePath().toString()).keepDays(2);
+        LogsCleaner cleaner = new LogsCleaner(testContainer).keepDays(2);
         cleaner.runsInBackgroundEvery(1, java.util.concurrent.TimeUnit.SECONDS);
         Thread.sleep(1000); // Allow some time for the background thread to start
 

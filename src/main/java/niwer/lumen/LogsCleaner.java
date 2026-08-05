@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Instant;
 import java.time.ZonedDateTime;
@@ -21,19 +20,17 @@ public class LogsCleaner {
     private static final Container CLEANER_CONTAINER = new Container("Lumen-Logs-Cleaner");
 
     private final Container container;
+    private final Path targetDirectory;
+    
     private Thread thread;
-    private Path targetDirectory;
     private Instant retentionThreshold;
 
     protected LogsCleaner(Container container) {
+        if (container == null) throw new IllegalArgumentException("Container cannot be null.");
+
         this.container = container;
         this.targetDirectory = Path.of(container.saveFolder().getAbsolutePath());
         this.retentionThreshold = ZonedDateTime.now().minusDays(7).toInstant(); // Default retention: 7 days
-    }
-
-    protected LogsCleaner targetDirectory(String directoryPath) {
-        this.targetDirectory = Paths.get(directoryPath);
-        return this;
     }
 
     /**
