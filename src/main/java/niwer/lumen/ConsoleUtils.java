@@ -15,7 +15,9 @@ public class ConsoleUtils {
 	private static final SimpleDateFormat DATE_FORMATTER = new SimpleDateFormat("dd-mm-yyyy");
 	private static final SimpleDateFormat DATE_TIME_FORMATTER = new SimpleDateFormat("dd-mm-yyyy_HH-mm-ss");
 
-    /**
+	private ConsoleUtils() {}
+
+	/**
 	 * Get the line caller of the current thread
 	 * @return The line caller in the format [FileName:LineNumber] + " " (Space at the end)
 	 */

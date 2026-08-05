@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.util.logging.FileHandler;
 
 import niwer.lumen.ConsoleUtils;
-import niwer.lumen.LumenEngine;
 
 /**
  * This is a manager for file handlers to save logs to files.
@@ -14,19 +13,20 @@ import niwer.lumen.LumenEngine;
  */
 public class ConsoleFileManager {
 
-    /**
-	 * Register a file handler to save logs (This will be the default handler)
-	 * @param folder The folder to save logs
-	 */
-	public static void registerFileForDefaultContainer(File folder, String fileName) { registerFileFor(folder, LumenEngine.DEFAULT_CONTAINER, fileName); }
+	private ConsoleFileManager() {}
+
+    @Deprecated(since = "1.0.5", forRemoval = true)
+	public static void registerFileForDefaultContainer(File folder, String fileName) {}
 
 	/**
 	 * Register a file handler to save logs
+	 * @note This method is protected and should no longer be called directly. Use Container.setSaveFolder() instead.
+	 * 
 	 * @param folder The folder to save logs
 	 * @param container The container to use
 	 * @param fileName The name of the file to save (The result will be  SAVED_FILE_NAME-DATE.log)
 	 */
-	public static void registerFileFor(File folder, Container container, String fileName) {
+	protected static void registerFileFor(File folder, Container container, String fileName) {
 		final File FORMATTED_FILE = new File(folder, fileName + ConsoleUtils.dateTime() + ".log");
 		if(!folder.exists() && !folder.mkdirs()) throw new RuntimeException("Failed to create folder for logs: " + folder.getPath()); // Ensure folder exists, if not try to create it, if failed throw an exception
 
@@ -45,13 +45,4 @@ public class ConsoleFileManager {
 			throw new RuntimeException("Failed to register file handler for container " + container.name(), e);
         }
 	}
-	
-	// private static void savePreviousFile(File folder) { //TODO
-	// 	// try {
-    //     //     final File FILE = new File(savedFileName);
-	// 	// 	Files.copy(folder.toPath(), FILE.toPath());
-	// 	// } catch (IOException e) {
-	// 	// 	throw new RuntimeException("Failed to save log file", e);
-    //     // }
-	// }
 }

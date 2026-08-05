@@ -9,6 +9,8 @@ package niwer.lumen.timer;
  */
 public class DebugTimer {
 
+    private DebugTimer() {}
+
     /**
      * Starts a timer with the threadName:default as key.
      * 

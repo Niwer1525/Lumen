@@ -16,6 +16,18 @@ import niwer.lumen.types.DefaultLogTypes;
 
 class ConsoleTest {
 
+    @Test void testFastDebugLogs() {
+        Console.debug("This is a debug message");
+        Console.info("This is an info message");
+        Console.error("This is an error message");
+    }
+
+    @Test void testFastDebugLogsWithFormat() {
+        Console.debug("This is a debug message with format: %s", "Hello");
+        Console.info("This is an info message with format: %s", "Hello");
+        Console.error("This is an error message with format: %s", "Hello");
+    }
+
     @Test void testLog() {
         Console.log("Hello %s", "world").send();
         Console.log(new Exception("Test exception")).send();

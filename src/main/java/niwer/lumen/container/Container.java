@@ -1,5 +1,6 @@
 package niwer.lumen.container;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
@@ -25,6 +26,8 @@ public class Container {
     private boolean isPrintingEnabled = true;
     private boolean showNameInLogs = false;
 
+    private File folder = null;
+
     public Container(String name) {
         this.NAME = name;
         this.HANDLER = new ConsoleHandler();
@@ -41,6 +44,19 @@ public class Container {
 		} catch (IOException e) {
 			throw new RuntimeException("Failed to set console handler encoding to UTF-8", e);
 		}
+    }
+
+    /**
+     * Sets the folder where the logs will be saved for this container.
+     * 
+     * @param folder The folder where the logs will be saved.
+     * @param baseFileName The base name of the file where the logs will be saved.
+     * @return This container for chaining.
+     */
+    public Container setSaveFolder(File folder, String baseFileName) {
+        this.folder = folder;
+        ConsoleFileManager.registerFileFor(this.folder, this, baseFileName);
+        return this;
     }
 
     /**
@@ -108,4 +124,6 @@ public class Container {
     public boolean isPrintingEnabled() { return this.isPrintingEnabled; }
 
     public boolean shouldShowNameInLogs() { return this.showNameInLogs; }
+
+    public File saveFolder() { return this.folder; }
 }

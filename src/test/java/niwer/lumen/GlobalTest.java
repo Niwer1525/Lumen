@@ -2,7 +2,6 @@ package niwer.lumen;
 
 import java.io.File;
 
-import niwer.lumen.container.ConsoleFileManager;
 import niwer.lumen.types.BasicLogType;
 import niwer.lumen.types.DefaultLogTypes;
 import niwer.lumen.types.ILogType;
@@ -71,17 +70,11 @@ public class GlobalTest {
 
             /*
                 The advantage of the container is that you can print the logged message inside a file.
-                Note that the default container won't print to a file by default.
-
-                You can register a file handler to the container, which will print all messages logged to that container to a file.
-                Note that registering a file handler, will also add a shutdown hook to save the file after closing the application, so you don't have to worry about that.
             */
-           final File FOLDER = new File("./logs/");
-           ConsoleFileManager.registerFileForDefaultContainer(FOLDER, "the_base_name_of_the_file"); // This will register a file handler to the default container, which will print all messages logged to the default container to a file named "the_base_name_of_the_file-DATE.log"
-        
-            /* And of course you can register a file handler */
-            ConsoleFileManager.registerFileFor(FOLDER, MY_CONTAINER, "the_base_name_of_the_file_for_my_container"); // This will register a file handler to MY_CONTAINER, which will print all messages logged to MY_CONTAINER to a file named "the_base_name_of_the_file_for_my_container-DATE.log"
-        
+            final File FOLDER = new File("./logs/");
+            MY_CONTAINER.setSaveFolder(FOLDER, "the_base_name_of_the_file"); // This will register a file handler to the default container, which will print all messages logged to the default container to a file named "the_base_name_of_the_file-DATE.log"
+            // Alternativly you can, do the same for the DEFAULT_CONTAINER (DEFAULT_CONTAINER.setSaveFolder(FOLDER, "the_base_name_of_the_file");) and all messages logged to the default container will be printed to a file named "the_base_name_of_the_file-DATE.log"
+
             Console.log("This message will be in the .log file").container(MY_CONTAINER).error().send();
         }
         

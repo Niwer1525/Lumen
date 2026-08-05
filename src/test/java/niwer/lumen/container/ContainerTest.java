@@ -3,6 +3,8 @@ package niwer.lumen.container;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+import java.io.File;
+
 import org.junit.jupiter.api.Test;
 
 import niwer.lumen.Console;
@@ -49,11 +51,13 @@ class ContainerTest {
         assert MESSAGE.contains("[TestContainer]") : "Log message should contain the container. MSG : " + MESSAGE;
     }
 
-    @Test void registerFileHandler() throws Exception {
-        // final Container CONTAINER = new Container("TestContainer");
-        // final FileHandler FILE_HANDLER = new FileHandler("test.log");
-        // CONTAINER.addFileHandler(FILE_HANDLER);
+    @Test void setSaveFolder() throws Exception {
+        final Container CONTAINER = new Container("TestContainer");
+        final String BASE_FILE_NAME = "test_log";
+        final File FOLDER = new File("./logs/");
 
-        // assertEquals(2, CONTAINER.logger().getHandlers().length); // ConsoleHandler + FileHandler
+        CONTAINER.setSaveFolder(FOLDER, BASE_FILE_NAME);
+
+        assertEquals(FOLDER, CONTAINER.saveFolder());
     }
 }

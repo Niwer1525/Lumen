@@ -103,17 +103,44 @@ To save your printed message for your container you can do :
 ```java
 final var MY_CONTAINER = LumenEngine.registerContainer("MyContainer");
 final File FOLDER = new File("./logs/");
-ConsoleFileManager.registerFileFor(FOLDER, MY_CONTAINER, "the_base_name_of_the_file_for_my_container");
+MY_CONTAINER.setSaveFolder(FOLDER, "the_base_name_of_the_file_for_my_container");
 ```
 If you want to use the default container, you can do:
 ```java
 final File FOLDER = new File("./logs/");
-ConsoleFileManager.registerFileForDefaultContainer(FOLDER, "the_base_name_of_the_file");
+LumenEngine.DEFAULT_CONTAINER.setSaveFolder(FOLDER, "the_base_name_of_the_file");
 ```
 The containers have some properties you can set. For example, you can choose to show the container name in the logs or not.
 ```java
 final var MY_CONTAINER = LumenEngine.registerContainer("MyContainer");
 MY_CONTAINER.showNameInLogs(); // This will add [MyContainer] to the messages.
+```
+
+## Automatic Logs Cleanup
+Lumen has a way to automatically clean up old logs.
+You can setup a cleanup task, the task will run in a background thread which you can configure like this:
+```java
+final var MY_CONTAINER = LumenEngine.registerContainer("MyContainer");
+LumenEngine.registerLogsCleanerFor(MY_CONTAINER, TimeUnit.HOURS, 5).keepHours(24); // This will keep logs for 24 hours and delete older logs, and will run every 5 hours.
+```
+Otherwise, you can use the default configuration which will run every hour:
+```java
+final var MY_CONTAINER = LumenEngine.registerContainer("MyContainer");
+LumenEngine.registerLogsCleanerFor(MY_CONTAINER).keepHours(24); // This will keep logs for 24 hours and delete older logs.
+```
+Of course log cleaner comes with some options to keep logs for days, weeks or months.
+```java
+keepHours(long hours) - Keep logs for the specified number of hours.
+keepDays(long days) - Keep logs for the specified number of days.
+keepWeeks(long weeks) - Keep logs for the specified number of weeks.
+keepMonths(long months) - Keep logs for the specified number of months.
+```
+Finally the log cleaner allows you to stop the background thread that is responsible for cleaning up old log files. If the thread is currently running, it will be interrupted and stopped. You can do it like this:
+```java
+final var MY_CONTAINER = LumenEngine.registerContainer("MyContainer");
+var CLEANER = LumenEngine.registerLogsCleanerFor(MY_CONTAINER).keepHours(24);
+
+CLEANER.stopBackgroundThread(); // This will stop the background thread that is responsible for cleaning up old log files.
 ```
 
 ## Processors

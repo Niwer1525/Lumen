@@ -21,6 +21,8 @@ public class Console {
     private boolean sendToProcessors = false;
     private File file = null;
 
+    private Console() {}
+
     public String formattedMessage() {
         return this.formatMessage(System.currentTimeMillis());
     }
@@ -34,6 +36,57 @@ public class Console {
     public Container container() { return this.container; }
 
     public File file() { return this.file; }
+
+    /**
+     * Log a debug message to the console. This will log the message with the "DEBUG" log type, which is colored yellow.
+     * This is a convenience method for logging debug messages without having to create a Console instance and configure it manually.
+     * 
+     * @param message The message to log
+     */
+    public static void debug(Object message) { Console.log(message).type(DefaultLogTypes.DEBUG).send(); }
+
+    /**
+     * Log an info message to the console. This will log the message with the "INFO" log type, which is colored blue.
+     * This is a convenience method for logging info messages without having to create a Console instance and configure it manually.
+     * 
+     * @param message
+     */
+    public static void info(Object message) { Console.log(message).type(DefaultLogTypes.INFO).send(); }
+
+    /**
+     * Log an error message to the console. This will log the message with the "ERROR" log type, which is colored red.
+     * This is a convenience method for logging error messages without having to create a Console instance and configure it manually.
+     * 
+     * @param message
+     */
+    public static void error(Object message) { Console.log(message).error().send(); }
+
+    /**
+     * Log a debug message to the console. This will log the message with the "DEBUG" log type, which is colored yellow.
+     * This is a convenience method for logging debug messages without having to create a Console instance and configure it manually.
+     * 
+     * @param message The message to log, which can be a String with format specifiers (e.g. "%s") for the optional arguments.
+     * @param args Optional arguments to format the message (if the message is a String with format specifiers).
+     */
+    public static void debug(String message, Object... args) { Console.log(message, args).type(DefaultLogTypes.DEBUG).send(); }
+
+    /**
+     * Log an info message to the console. This will log the message with the "INFO" log type, which is colored blue.
+     * This is a convenience method for logging info messages without having to create a Console instance and configure it manually.
+     * 
+     * @param message The message to log, which can be a String with format specifiers (e.g. "%s") for the optional arguments.
+     * @param args Optional arguments to format the message (if the message is a String with format specifiers).
+     */
+    public static void info(String message, Object... args) { Console.log(message, args).type(DefaultLogTypes.INFO).send(); }
+
+    /**
+     * Log an error message to the console. This will log the message with the "ERROR" log type, which is colored red.
+     * This is a convenience method for logging error messages without having to create a Console instance and configure it manually.
+     * 
+     * @param message The message to log, which can be a String with format specifiers (e.g. "%s") for the optional arguments.
+     * @param args Optional arguments to format the message (if the message is a String with format specifiers).
+     */
+    public static void error(String message, Object... args) { Console.log(message, args).error().send(); }
 
     /**
      * Log a message to the console.

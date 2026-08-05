@@ -1,6 +1,9 @@
 package niwer.lumen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.io.File;
 
 import org.junit.jupiter.api.Test;
 
@@ -8,13 +11,6 @@ import niwer.lumen.container.Container;
 import niwer.lumen.container.Processor;
 
 class LumenEngineTest {
-
-    // @Deprecated(since = "1.0.6")
-    // @Test void testRemoveDefaultHandlers() {
-    //     LumenEngine.removeDefaultHandlers();
-    //     final Logger ROOT_LOGGER = LogManager.getLogManager().getLogger("");
-    //     assertEquals(0, ROOT_LOGGER.getHandlers().length);
-    // }
 
     @Test void registerContainer() {
         final Container CONTAINER = LumenEngine.registerContainer("TestContainer");
@@ -43,5 +39,15 @@ class LumenEngineTest {
         assertEquals(false, LumenEngine.DEFAULT_CONTAINER.isPrintingEnabled());
 
         LumenEngine.DEFAULT_CONTAINER.enablePrinting(); // Re-enable printing for other tests
+    }
+
+    @Test void registerLogsCleanerForDefaultContainer() {
+        assertThrows(IllegalArgumentException.class, () -> LumenEngine.registerLogsCleanerFor(null));
+        assertThrows(IllegalArgumentException.class, () -> LumenEngine.registerLogsCleanerFor(LumenEngine.DEFAULT_CONTAINER));
+        
+        LumenEngine.DEFAULT_CONTAINER.setSaveFolder(new File("logs/"), "example"); // Set a save folder for the default container to avoid IllegalArgumentException
+
+        LogsCleaner logsCleaner = LumenEngine.registerLogsCleanerFor(LumenEngine.DEFAULT_CONTAINER);
+        assertEquals(LumenEngine.DEFAULT_CONTAINER.saveFolder().getAbsolutePath(), logsCleaner.targetDirectory().toString());
     }
 }
