@@ -2,11 +2,15 @@ package niwer.lumen.container;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.FileHandler;
 import java.util.logging.Level;
+import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 
 import niwer.lumen.LumenEngine;
@@ -111,6 +115,72 @@ public class Container {
     public Container showNameInLogs() {
         this.showNameInLogs = true;
         return this;
+    }
+
+    /**
+     * Captures JVM's global System.out and System.err, mirroring them to 
+     * this container while still printing to the real console.
+     * 
+     * @return This container for chaining.
+     */
+    public Container teeStandardStreams() {
+        return this.teeSystemOut().teeSystemErr();
+    }
+
+    /**
+     * Captures JVM's global System.out, mirroring it to this container 
+     * while still printing to the real console.
+     * 
+     * @return This container for chaining.
+     */
+    public Container teeSystemOut() {
+        System.setOut(createTeePrintStream(System.out, Level.INFO));
+        return this;
+    }
+
+    /**
+     * Captures JVM's global System.err, mirroring it to this container 
+     * while still printing to the real console.
+     * 
+     * @return This container for chaining.
+     */
+    public Container teeSystemErr() {
+        System.setErr(createTeePrintStream(System.err, Level.SEVERE));
+        return this;
+    }
+
+    private PrintStream createTeePrintStream(PrintStream originalStream, Level level) {
+        OutputStream teeStream = new OutputStream() {
+            private final java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
+
+            @Override
+            public synchronized void write(int b) throws IOException {
+                originalStream.write(b); // Print to the actual real console once
+                if (b == '\n') flush();
+                else if (b != '\r') buffer.write(b);
+            }
+
+            @Override
+            public synchronized void flush() throws IOException {
+                originalStream.flush();
+                if (buffer.size() == 0) return;
+                String message = buffer.toString(StandardCharsets.UTF_8);
+                buffer.reset();
+
+                // Publish directly to all FileHandlers (so it saves to files) without invoking the ConsoleHandler that causes the duplication loop.
+                for (var handler : LOGGER.getHandlers()) {
+                    if(handler instanceof ConsoleHandler) continue; // Skip the ConsoleHandler to avoid duplication
+                    handler.publish(new LogRecord(level, message));
+                }
+            }
+
+            @Override
+            public synchronized void close() throws IOException {
+                flush();
+                originalStream.close();
+            }
+        };
+        return new PrintStream(teeStream, true, StandardCharsets.UTF_8);
     }
 
     public ConsoleHandler handler() { return HANDLER; }

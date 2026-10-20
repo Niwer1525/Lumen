@@ -6,6 +6,7 @@ Lumen is a pure Java lightweight logger. It is designed to be simple to use and 
 - Console - The main system to print log messages to the console.
 - File saving - Lumen has a way to save logged message to a file.
 - Processor - A system to process log messages in order to send them to other systems (For example you can use a processor to send logs to Discord).
+- Teeing - Lumen can mirror the JVM's System.out and System.err to a container while still printing to the real console.
 - Types - A customizable category system to categorize your messages.
 - Colors - Lumen has a lot of colors
 
@@ -114,6 +115,16 @@ The containers have some properties you can set. For example, you can choose to 
 ```java
 final var MY_CONTAINER = LumenEngine.registerContainer("MyContainer");
 MY_CONTAINER.showNameInLogs(); // This will add [MyContainer] to the messages.
+```
+
+## Teeing System.out and System.err
+You can mirror the JVM's System.out and System.err to a container while still printing to the real console while allowing you to save JVM's logs to your container's files. You can do it like this:
+```java
+final var MY_CONTAINER = LumenEngine.registerContainer("MyContainer");
+MY_CONTAINER.teeStandardStreams(); // This will mirror the JVM's System.out and System.err
+
+MY_CONTAINER.teeSystemOut(); // This will mirror the JVM's System.out
+MY_CONTAINER.teeSystemErr(); // This will mirror the JVM's System.err
 ```
 
 ## Automatic Logs Cleanup

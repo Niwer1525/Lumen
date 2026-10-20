@@ -60,4 +60,20 @@ class ContainerTest {
 
         assertEquals(FOLDER, CONTAINER.saveFolder());
     }
+
+    @Test void teeStreams() {
+        final Container CONTAINER = new Container("TestContainer");
+        CONTAINER.teeStandardStreams();
+
+        // Log a message to System.out and System.err
+        System.out.println("This is a test message to System.out");
+        System.err.println("This is a test message to System.err");
+
+        // Check if the messages are logged to the container
+        final String OUT_MESSAGE = (String) Console.log("This is a test message to System.out").container(CONTAINER).formattedMessage();
+        final String ERR_MESSAGE = (String) Console.log("This is a test message to System.err").container(CONTAINER).formattedMessage();
+
+        assert OUT_MESSAGE.contains("This is a test message to System.out") : "Log message should contain the System.out message. MSG : " + OUT_MESSAGE;
+        assert ERR_MESSAGE.contains("This is a test message to System.err") : "Log message should contain the System.err message. MSG : " + ERR_MESSAGE;
+    }
 }

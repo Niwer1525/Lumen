@@ -119,5 +119,16 @@ public class GlobalTest {
 
             Console.log("This message will be in the .log file").container(MY_CONTAINER).sendToProcessor().error().send();
         }
+
+        /* Tee default java streams */
+        {
+            final var TEE_CONTAINER = LumenEngine.registerContainer("TeeContainer")
+                .setSaveFolder(new File("logs"), "tee_container")
+                .teeStandardStreams(); // This will redirect all System.out and System.err to the container, while still printing to the real console.
+
+            System.out.println("This message will be in the .log file and in the console");
+            System.err.println("This error message will be in the .log file and in the console");
+            Console.log("This will also be printed to the .log file and in the console").container(TEE_CONTAINER).send();
+        }
     }
 }
