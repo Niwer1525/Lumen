@@ -1,12 +1,16 @@
 package niwer.lumen;
 
 import java.io.IOException;
+import java.nio.file.DirectoryIteratorException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.Period;
 import java.time.ZonedDateTime;
+import java.time.temporal.TemporalAmount;
 import java.util.concurrent.TimeUnit;
 
 import niwer.lumen.container.Container;
@@ -23,32 +27,50 @@ public class LogsCleaner {
     private final Path targetDirectory;
     
     private Thread thread;
-    private Instant retentionThreshold;
+    private volatile TemporalAmount retention = Period.ofDays(7); // Default retention: 7 days
+    private long interval = 1;
+    private TimeUnit unit = TimeUnit.HOURS;
 
     protected LogsCleaner(Container container) {
         if (container == null) throw new IllegalArgumentException("Container cannot be null.");
 
         this.container = container;
         this.targetDirectory = Path.of(container.saveFolder().getAbsolutePath());
-        this.retentionThreshold = ZonedDateTime.now().minusDays(7).toInstant(); // Default retention: 7 days
     }
 
     /**
-     * Starts the log cleaning process in a background thread. The cleaner will run indefinitely, checking for old log files every hour and deleting them based on the configured retention policy.
+     * Sets how often the cleaner runs, without starting it.
      * 
      * @param interval The interval at which the cleaner should run.
      * @param unit The time unit for the interval.
      * @return The current instance of LogsCleaner for method chaining.
      */
-    public LogsCleaner runsInBackgroundEvery(long interval, TimeUnit unit) {
+    LogsCleaner every(long interval, TimeUnit unit) {
+        if (interval <= 0 || unit == null) throw new IllegalArgumentException("Interval must be positive and unit cannot be null.");
+
+        this.interval = interval;
+        this.unit = unit;
+        return this;
+    }
+
+    /**
+     * Starts the log cleaning process in a background thread. The cleaner will run indefinitely, checking for old log files at the given interval and deleting them based on the configured retention policy.
+     * If a background thread is already running, it is replaced.
+     * 
+     * @param interval The interval at which the cleaner should run.
+     * @param unit The time unit for the interval.
+     * @return The current instance of LogsCleaner for method chaining.
+     */
+    public synchronized LogsCleaner runsInBackgroundEvery(long interval, TimeUnit unit) {
+        every(interval, unit);
+        stopBackgroundThread();
         this.thread = new Thread(() -> {
-            while (true) {
+            while (!Thread.currentThread().isInterrupted()) {
                 try {
                     clean();
                     Thread.sleep(unit.toMillis(interval)); // Sleep for the specified interval
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt(); // Restore interrupted status
-                    break; // Exit the loop if interrupted
                 }
             }
         }, "Lumen-Logs-Cleaner-Thread-" + container.name());
@@ -68,13 +90,25 @@ public class LogsCleaner {
     }
 
     /**
+     * Sets the retention policy and starts the background thread on the first call.
+     * 
+     * @param retention How long logs are kept.
+     */
+    public synchronized LogsCleaner keep(TemporalAmount retention) {
+        if (retention == null) throw new IllegalArgumentException("Retention cannot be null.");
+
+        this.retention = retention;
+        if (this.thread == null) runsInBackgroundEvery(this.interval, this.unit);
+        return this;
+    }
+
+    /**
      * Sets the retention policy in hours.
      * 
      * @param hours The number of hours to keep logs.
      */
     public LogsCleaner keepHours(long hours) {
-        this.retentionThreshold = ZonedDateTime.now().minusHours(hours).toInstant();
-        return this;
+        return keep(Duration.ofHours(hours));
     }
 
     /**
@@ -83,8 +117,7 @@ public class LogsCleaner {
      * @param days The number of days to keep logs.
      */
     public LogsCleaner keepDays(long days) {
-        this.retentionThreshold = ZonedDateTime.now().minusDays(days).toInstant();
-        return this;
+        return keep(Period.ofDays(Math.toIntExact(days)));
     }
 
     /**
@@ -93,19 +126,16 @@ public class LogsCleaner {
      * @param weeks The number of weeks to keep logs.
      */
     public LogsCleaner keepWeeks(long weeks) {
-        this.retentionThreshold = ZonedDateTime.now().minusWeeks(weeks).toInstant();
-        return this;
+        return keep(Period.ofWeeks(Math.toIntExact(weeks)));
     }
 
     /**
-     * Sets the retention policy in months.
-     * @Note ChronoUnit.MONTHS is not directly supported by Instant.minus(), so it calculates based on an approximate 30-day month.
+     * Sets the retention policy in calendar months.
      * 
      * @param months The number of months to keep logs.
      */
     public LogsCleaner keepMonths(long months) {
-        this.retentionThreshold = ZonedDateTime.now().minusMonths(months).toInstant();
-        return this;
+        return keep(Period.ofMonths(Math.toIntExact(months)));
     }
 
     /**
@@ -114,32 +144,36 @@ public class LogsCleaner {
      */
     public void clean() {
         if (!Files.exists(targetDirectory) || !Files.isDirectory(targetDirectory)) return; // If the target directory doesn't exist or isn't a directory, exit early.
-        Console.log("Starting log cleanup in %s. Deleting files older than %s", targetDirectory.toAbsolutePath(), retentionThreshold).container(CLEANER_CONTAINER).send();
+
+        final Instant threshold = retentionThreshold(); // Computed on every run
+        Console.log("Starting log cleanup in %s. Deleting files older than %s", targetDirectory.toAbsolutePath(), threshold).container(CLEANER_CONTAINER).send();
 
         /* Processing files */
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(targetDirectory)) {
             int deletedCount = 0;
 
             for (Path entry : stream) {
-                if (Files.isRegularFile(entry)) {
-                    BasicFileAttributes attrs = Files.readAttributes(entry, BasicFileAttributes.class);
-                    Instant lastModifiedTime = attrs.lastModifiedTime().toInstant();
+                try {
+                    if (!Files.isRegularFile(entry)) continue;
 
-                    if (lastModifiedTime.isBefore(retentionThreshold)) {
-                        try {
-                            Files.delete(entry);
-                            deletedCount++;
-                        } catch (IOException e) { throw new RuntimeException("Failed to delete log file: " + entry.getFileName(), e); }
+                    BasicFileAttributes attrs = Files.readAttributes(entry, BasicFileAttributes.class);
+                    if (attrs.lastModifiedTime().toInstant().isBefore(threshold)) {
+                        Files.delete(entry);
+                        deletedCount++;
                     }
+                } catch (IOException | SecurityException e) { // Report and continue with the other files
+                    Console.log("Failed to delete log file %s: %s", entry.getFileName(), e).container(CLEANER_CONTAINER).send();
                 }
             }
             Console.log("Log cleanup completed. %d files deleted.", deletedCount).container(CLEANER_CONTAINER).send();
-        } catch (IOException e) { throw new RuntimeException("Error accessing the log directory during cleanup.", e); }
+        } catch (IOException | DirectoryIteratorException | SecurityException e) {
+            Console.log("Error accessing the log directory during cleanup: %s", e).container(CLEANER_CONTAINER).send();
+        }
     }
 
     public Path targetDirectory() { return targetDirectory; }
 
-    public Instant retentionThreshold() { return retentionThreshold; }
+    public Instant retentionThreshold() { return ZonedDateTime.now().minus(retention).toInstant(); }
 
     public boolean isBackgroundThreadRunning() { return thread != null && thread.isAlive(); }
 }

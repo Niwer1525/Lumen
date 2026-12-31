@@ -75,24 +75,25 @@ public class LumenEngine {
 	}
 
 	/**
-	 * Registers a LogsCleaner instance for the specified container, which will clean up old log files based on the retention policy set in the LogsCleaner.
-	 * 
-	 * @param container The container for which to register the LogsCleaner.
-	 * @return The registered LogsCleaner instance for the specified container, allowing for further configuration of the retention policy.
-	 */
-	public static LogsCleaner registerLogsCleanerFor(Container container, TimeUnit unit, long interval) {
-		if(container == null) throw new IllegalArgumentException("Container cannot be null");
-		if(container.saveFolder() == null) throw new IllegalArgumentException("Container must have a save folder set before registering a LogsCleaner");
-		return new LogsCleaner(container).runsInBackgroundEvery(interval, unit);
-	}
+     * Registers a LogsCleaner instance for the specified container, which will clean up old log files based on the retention policy set in the LogsCleaner.
+     * The cleaner starts once a retention policy is set with one of the keep methods.
+     * 
+     * @param container The container for which to register the LogsCleaner.
+     * @return The registered LogsCleaner instance for the specified container, allowing for further configuration of the retention policy.
+     */
+    public static LogsCleaner registerLogsCleanerFor(Container container, TimeUnit unit, long interval) {
+        if(container == null) throw new IllegalArgumentException("Container cannot be null");
+        if(container.saveFolder() == null) throw new IllegalArgumentException("Container must have a save folder set before registering a LogsCleaner");
+        return new LogsCleaner(container).every(interval, unit);
+    }
 
-	/**
-	 * Registers a LogsCleaner instance for the specified container, which will clean up old log files based on the retention policy set in the LogsCleaner.
-	 * 
-	 * @param container The container for which to register the LogsCleaner.
-	 * @return The registered LogsCleaner instance for the specified container, allowing for further configuration of the retention policy.
-	 */
-	public static LogsCleaner registerLogsCleanerFor(Container container) {
-		return registerLogsCleanerFor(container, TimeUnit.HOURS, 1);
-	}
+    /**
+     * Registers a LogsCleaner instance for the specified container, running every hour once a retention policy is set.
+     * 
+     * @param container The container for which to register the LogsCleaner.
+     * @return The registered LogsCleaner instance for the specified container, allowing for further configuration of the retention policy.
+     */
+    public static LogsCleaner registerLogsCleanerFor(Container container) {
+        return registerLogsCleanerFor(container, TimeUnit.HOURS, 1);
+    }
 }
